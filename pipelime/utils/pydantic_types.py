@@ -618,7 +618,7 @@ class ItemValidationModel(PipelimeModel, extra="forbid"):
         alias="validator",
     )
 
-    _validator_callable = PrivateAttr()
+    _validator_callable: t.Callable = PrivateAttr()
 
     def __init__(self, **data):
         from pipelime.choixe.utils.imports import import_symbol

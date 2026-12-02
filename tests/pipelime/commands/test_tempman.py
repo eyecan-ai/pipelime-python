@@ -1,5 +1,4 @@
 from pipelime.choixe.utils.io import PipelimeTmp
-from pathlib import Path
 import pytest
 import contextlib
 

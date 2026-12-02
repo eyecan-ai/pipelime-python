@@ -233,7 +233,7 @@ class TestSamplesSequences:
             .slice(start=10)
             .map(StageLambda(lambda x: x.extract_keys(minimnist_dataset["image_keys"])))
         )
-        out_seq = sseq.run(
+        sseq.run(
             sample_fn=lambda x, idx: TestAssert.samples_equal(x, sseq[idx]),
             track_fn=track_fn,
         )

@@ -246,7 +246,7 @@ class SamplesFromVideo(SamplesSequence, title="from_video"):
     )
     image_key: str = Field("image", description="The image key")
 
-    _iio = PrivateAttr(None)
+    _iio: t.Any = PrivateAttr(None)
     _nframes: int = PrivateAttr(0)
 
     @field_validator("must_exist")
