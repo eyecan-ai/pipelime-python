@@ -56,7 +56,7 @@ dynamic = ["version"]
 [project.optional-dependencies]
 draw = ["pygraphviz"]
 tests = ["pytest", "pytest-cov", "pytest-asyncio", "pytest-xdist", "tox"]
-dev = ["pylama", "black", "flake8"]
+dev = ["ruff", "pyrefly"]
 build = ["hatch", "build"]
 docs = [
     "Sphinx==5.1.1",
@@ -79,3 +79,22 @@ path = "pipelime/__init__.py"
 
 [tool.hatch.build]
 include = ["pipelime/**/*.py", "pipelime/**/*.css", "LICENSE"]
+
+[tool.ruff]
+line-length = 88
+extend-exclude = ["docs", "examples"]
+
+[tool.ruff.lint]
+# pyflakes + the pycodestyle errors that are not purely stylistic
+select = ["E4", "E7", "E9", "F"]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]
+# imports placed after the section helpers on purpose
+"tests/pipelime/test_pydantic_contract.py" = ["E402"]
+
+[tool.pyrefly]
+preset = "basic"
+project-includes = ["pipelime"]
+# optional, not declared as a dependency
+ignore-missing-imports = ["torch"]
