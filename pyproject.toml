@@ -58,12 +58,12 @@ draw = ["pygraphviz"]
 tests = ["pytest", "pytest-cov", "pytest-asyncio", "pytest-xdist", "tox"]
 dev = ["ruff", "pyrefly"]
 build = ["hatch", "build"]
+# Pinned to keep the documentation build reproducible. Sphinx 9 needs Python >= 3.12.
 docs = [
-    "Sphinx==5.1.1",
-    # "sphinx-material==0.0.35",
-    "sphinx-immaterial==0.11.3",
-    "myst-parser==0.18.0",
-    "sphinxcontrib-mermaid==0.7.1",
+    "Sphinx==9.1.1",
+    "sphinx-immaterial==0.13.12",
+    "myst-parser==5.2.0",
+    "sphinxcontrib-mermaid==2.1.1",
 ]
 
 [project.urls]
