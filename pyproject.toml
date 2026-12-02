@@ -56,14 +56,14 @@ dynamic = ["version"]
 [project.optional-dependencies]
 draw = ["pygraphviz"]
 tests = ["pytest", "pytest-cov", "pytest-asyncio", "pytest-xdist", "tox"]
-dev = ["pylama", "black", "flake8"]
+dev = ["ruff", "pyrefly"]
 build = ["hatch", "build"]
+# Pinned to keep the documentation build reproducible. Sphinx 9 needs Python >= 3.12.
 docs = [
-    "Sphinx==5.1.1",
-    # "sphinx-material==0.0.35",
-    "sphinx-immaterial==0.11.3",
-    "myst-parser==0.18.0",
-    "sphinxcontrib-mermaid==0.7.1",
+    "Sphinx==9.1.1",
+    "sphinx-immaterial==0.13.12",
+    "myst-parser==5.2.0",
+    "sphinxcontrib-mermaid==2.1.1",
 ]
 
 [project.urls]
@@ -79,3 +79,27 @@ path = "pipelime/__init__.py"
 
 [tool.hatch.build]
 include = ["pipelime/**/*.py", "pipelime/**/*.css", "LICENSE"]
+
+[tool.ruff]
+line-length = 88
+extend-exclude = ["docs", "examples"]
+
+[tool.ruff.lint]
+# pyflakes + the pycodestyle errors that are not purely stylistic
+select = ["E4", "E7", "E9", "F"]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]
+# imports placed after the section helpers on purpose
+"tests/pipelime/test_pydantic_contract.py" = ["E402"]
+
+[tool.pyrefly]
+preset = "basic"
+project-includes = ["pipelime"]
+# optional, not declared as a dependency
+ignore-missing-imports = ["torch"]
+
+[tool.pytest.ini_options]
+required_plugins = "pytest-cov"
+addopts = "--cov=pipelime --cov-report html --cov-report term-missing"
+asyncio_default_fixture_loop_scope = "function"

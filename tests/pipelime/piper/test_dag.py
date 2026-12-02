@@ -3,7 +3,6 @@ import typing as t
 from pathlib import Path
 
 import pytest
-from pydantic import ValidationError
 
 import pipelime.commands.interfaces as pl_interfaces
 from pipelime.commands.piper import T_NODES, DagBaseCommand, PiperDAG, piper_dag
@@ -13,7 +12,7 @@ from pipelime.sequences import SamplesSequence
 
 def _try_import_graphviz():
     try:
-        import pygraphviz
+        import pygraphviz  # noqa: F401
     except ImportError:
         return False
     return True

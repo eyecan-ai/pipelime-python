@@ -24,7 +24,7 @@ class ZippedSequences(PipedSequenceBase, title="zip"):
         ),
     )
 
-    _key_formatting_stage = pyd.PrivateAttr()
+    _key_formatting_stage: t.Any = pyd.PrivateAttr()
 
     @pyd.field_validator("key_format")
     @classmethod
@@ -73,11 +73,11 @@ class ConcatSequences(PipedSequenceBase, title="cat"):
 
             offs, total = 0, 0
             self._index_refs = []
-            for idx, l in enumerate(lengths):
+            for idx, length in enumerate(lengths):
                 active_seqs = sorted([ll[0] for ll in lengths[idx:]])
-                final_idx = total + (l[1] - offs) * len(active_seqs)
+                final_idx = total + (length[1] - offs) * len(active_seqs)
                 self._index_refs.append((final_idx, active_seqs))
-                offs = l[1]
+                offs = length[1]
                 total = final_idx
 
     def size(self) -> int:
@@ -380,7 +380,7 @@ class CachedSequence(PipedSequenceBase, title="cache"):
         ),
     )
 
-    _temp_folder = pyd.PrivateAttr(None)
+    _temp_folder: t.Any = pyd.PrivateAttr(None)
 
     def __init__(self, cache_folder: t.Optional[Path] = None, **data):
         super().__init__(cache_folder=cache_folder, **data)  # type: ignore

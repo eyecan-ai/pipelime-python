@@ -44,10 +44,10 @@ class ImageItem(NumpyItem):
                 value = (value.astype(np.float32) + src_min) / float(src_max - src_min)
                 value = (value * 255.0).astype(np.uint8)
 
-            value = A.LongestMaxSize(max_size=IMAGE_SIZE, always_apply=True)(
+            value = A.LongestMaxSize(max_size=IMAGE_SIZE)(
                 image=value
             )["image"]
-        value = A.Resize(height=IMAGE_SIZE // 2, width=IMAGE_SIZE, always_apply=True)(
+        value = A.Resize(height=IMAGE_SIZE // 2, width=IMAGE_SIZE)(
             image=value
         )["image"]
 

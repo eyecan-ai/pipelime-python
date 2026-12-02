@@ -1,0 +1,152 @@
+version: '3'
+
+vars:
+  # Interpreter used to create the virtual environment: `task install PYTHON=python3.12`.
+  PY: '{{default (ternary "python" "python3" (eq OS "windows")) .PYTHON}}'
+  VENV: .venv
+  # Scripts directory of the virtual environment (differs on Windows).
+  VBIN: '{{.VENV}}/{{if eq OS "windows"}}Scripts{{else}}bin{{end}}'
+  # Tier targets bypass the coverage options of the default pytest configuration.
+  PYTEST: '{{.VBIN}}/python -m pytest -o addopts="" -p no:cacheprovider'
+  TIER0_PATHS: >-
+    tests/pipelime/utils tests/pipelime/stages tests/pipelime/piper
+    tests/pipelime/sequences tests/pipelime/choixe
+    tests/pipelime/test_pydantic_contract.py
+    --deselect tests/pipelime/sequences/test_grabber.py
+    --ignore tests/pipelime/piper/progress
+
+tasks:
+  default:
+    desc: "Show available tasks"
+    cmds:
+      - task --list
+
+  venv:
+    desc: "Create the .venv virtual environment (no-op if it already exists)"
+    status:
+      - "{{.VBIN}}/python --version"
+    cmds:
+      - "{{.PY}} -m venv {{.VENV}}"
+      - "{{.VBIN}}/python -m pip install --upgrade pip"
+
+  install:
+    desc: "Create .venv and install pipelime in editable mode with the tests, build and dev (ruff, pyrefly) extras"
+    deps: [venv]
+    cmds:
+      - '{{.VBIN}}/pip install -e ".[tests,build,dev]"'
+
+  install:draw:
+    desc: "Install the draw extra (needs Graphviz: apt-get install graphviz graphviz-dev)"
+    deps: [venv]
+    cmds:
+      - '{{.VBIN}}/pip install -e ".[draw]"'
+
+  install:docs:
+    desc: "Install the documentation toolchain (pinned; needs Python 3.12 or newer)"
+    deps: [venv]
+    cmds:
+      - '{{.VBIN}}/pip install -e ".[docs]"'
+
+  lint:
+    desc: "Lint pipelime and tests with ruff"
+    cmds:
+      - "{{.VBIN}}/ruff check pipelime tests"
+
+  lint:fix:
+    desc: "Lint with ruff and apply the safe automatic fixes"
+    cmds:
+      - "{{.VBIN}}/ruff check --fix pipelime tests"
+
+  typecheck:
+    desc: "Type check pipelime with pyrefly"
+    cmds:
+      - "{{.VBIN}}/pyrefly check"
+
+  test:
+    desc: "Run the tests with the default pytest options (extra arguments after --)"
+    cmds:
+      - "{{.VBIN}}/python -m pytest {{.CLI_ARGS}}"
+
+  test:tier0:
+    desc: "Fast checks for pydantic-dense modules and contract tests (~25s), run after every change"
+    cmds:
+      - "{{.PYTEST}} -q {{.TIER0_PATHS}}"
+
+  test:tier1:
+    desc: "Tier 0 plus the CLI and a slice of the commands"
+    cmds:
+      - >-
+        {{.PYTEST}} -q
+        tests/pipelime/utils tests/pipelime/stages tests/pipelime/piper
+        tests/pipelime/sequences tests/pipelime/choixe tests/pipelime/cli
+        tests/pipelime/test_pydantic_contract.py
+        tests/pipelime/commands/test_interfaces.py tests/pipelime/commands/test_pipe.py
+        tests/pipelime/commands/test_map.py tests/pipelime/commands/test_split.py
+        --ignore tests/pipelime/piper/progress
+
+  test:full:
+    desc: "Run the whole suite in parallel (xdist; per-worker pipelime user dir, ZMQ tests grouped)"
+    cmds:
+      - "{{.PYTEST}} -q -n auto --dist loadgroup tests"
+
+  test:warnfree:
+    desc: "Tier 0 with pydantic deprecation warnings as errors (final check)"
+    cmds:
+      - "{{.PYTEST}} -q -W error::pydantic.PydanticDeprecatedSince20 {{.TIER0_PATHS}}"
+
+  docker:test:
+    desc: "Build the CI test image and run the suite in it (PYVER selects the Python version)"
+    vars:
+      PYVER: '{{default "3.12" .PYVER}}'
+    cmds:
+      - docker build --build-arg "pyver={{.PYVER}}" -f .github/Dockerfile -t pipelime:ci .
+      - docker run --rm pipelime:ci
+
+  docs:build:
+    desc: "Build the Sphinx HTML documentation into docs/_build/html"
+    cmds:
+      - "{{.VBIN}}/python -c \"import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ('docs/_static/generated', 'docs/api/generated')]\""
+      - "{{.VBIN}}/python -m sphinx.ext.apidoc -o docs/api/generated pipelime"
+      - "{{.VBIN}}/python -m sphinx -b html docs docs/_build/html"
+
+  docs:serve:
+    desc: "Serve the built documentation on http://localhost:8000"
+    cmds:
+      - "{{.VBIN}}/python -m http.server 8000 --directory docs/_build/html"
+
+  wheel:build:
+    desc: "Build the wheel and the source distribution into dist/"
+    deps: [venv]
+    cmds:
+      - "{{.VBIN}}/pip install build"
+      - "{{.VBIN}}/python -c \"import shutil; shutil.rmtree('dist', ignore_errors=True)\""
+      - "{{.VBIN}}/python -m build --sdist --wheel --outdir dist/ ."
+
+  wheel:push:
+    desc: "Upload the contents of dist/ to PyPI (needs PYPI_API_TOKEN)"
+    preconditions:
+      - sh: '[ -n "$PYPI_API_TOKEN" ]'
+        msg: "PYPI_API_TOKEN is not set"
+      - sh: '{{.PY}} -c "import glob, sys; sys.exit(0 if glob.glob(\"dist/*.whl\") and glob.glob(\"dist/*.tar.gz\") else 1)"'
+        msg: "dist/ has no wheel or sdist: run `task wheel:build` first"
+    cmds:
+      - "{{.VBIN}}/pip install twine"
+      - TWINE_USERNAME=__token__ TWINE_PASSWORD="$PYPI_API_TOKEN" {{.VBIN}}/twine upload dist/*
+
+  clean:
+    desc: "Remove build, test, coverage, Python and documentation outputs"
+    cmds:
+      - |
+        {{.PY}} -c "
+        import pathlib, shutil
+        for p in ('build', 'dist', '.eggs', '.tox', '.coverage', 'htmlcov', '.pytest_cache', '.ruff_cache', 'docs/_build', 'docs/_static/generated', 'docs/api/generated'):
+            q = pathlib.Path(p)
+            shutil.rmtree(q, ignore_errors=True) if q.is_dir() else q.unlink(missing_ok=True)
+        for q in pathlib.Path('.').rglob('*'):
+            if '.venv' in q.parts or not q.exists():
+                continue
+            if q.is_dir() and (q.name == '__pycache__' or q.name.endswith('.egg-info')):
+                shutil.rmtree(q, ignore_errors=True)
+            elif q.suffix in ('.pyc', '.pyo'):
+                q.unlink()
+        "

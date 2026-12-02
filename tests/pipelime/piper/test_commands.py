@@ -1,4 +1,3 @@
-import io
 import typing as t
 from pathlib import Path
 
@@ -26,7 +25,7 @@ class _DotsTestData(RootModel[t.Sequence[_DotOpts]]):
 
 def _try_import_graphviz():
     try:
-        import pygraphviz
+        import pygraphviz  # noqa: F401
     except ImportError:
         return False
     return True

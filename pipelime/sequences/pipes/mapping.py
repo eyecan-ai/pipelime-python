@@ -40,7 +40,7 @@ class ConditionallyMappedSequence(PipedSequenceBase, title="map_if"):
     )
 
     # This convoluted implementation is needed to support pickling and multiprocessing
-    _call_condition = pyd.PrivateAttr()
+    _call_condition: t.Callable[..., bool] = pyd.PrivateAttr()
 
     @staticmethod
     def _call0(fn: t.Callable[[], bool], *args, **kwargs) -> bool:
@@ -109,7 +109,7 @@ class MappingConditionProbability(PipelimeModel):
     )
     seed: t.Optional[int] = pyd.Field(None, description="Random seed.")
 
-    _generator = pyd.PrivateAttr(None)
+    _generator: t.Any = pyd.PrivateAttr(None)
 
     def __call__(self) -> bool:
         # create the random generator here so that every process has its own
