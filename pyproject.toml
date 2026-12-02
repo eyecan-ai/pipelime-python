@@ -98,3 +98,8 @@ preset = "basic"
 project-includes = ["pipelime"]
 # optional, not declared as a dependency
 ignore-missing-imports = ["torch"]
+
+[tool.pytest.ini_options]
+required_plugins = "pytest-cov"
+addopts = "--cov=pipelime --cov-report html --cov-report term-missing"
+asyncio_default_fixture_loop_scope = "function"
