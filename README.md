@@ -4,7 +4,7 @@
 [![Documentation Status](https://readthedocs.org/projects/pipelime-python/badge/?version=latest)](https://pipelime-python.readthedocs.io/en/latest/?badge=latest)
 [![PyPI version](https://badge.fury.io/py/pipelime-python.svg)](https://badge.fury.io/py/pipelime-python)
 
-<img src="docs/_static/pipelime_banner.png?raw=true" width="100%"/>
+<img src="https://raw.githubusercontent.com/eyecan-ai/pipelime-python/main/docs/_static/pipelime_banner.png" width="100%"/>
 
 *If life gives you lemons, use `pipelime`.*
 
@@ -20,11 +20,11 @@ Pipelime owns dataset access, sample processing, command and DAG execution, and 
 configuration language. It does not train or serve models, schedule jobs on a cluster
 or provide a web service or UI. Domain logic lives in the packages built on top of it.
 
-For repository work, start with [AGENTS.md](AGENTS.md) and the
-[knowledge index](docs/knowledge/index.md): source-linked guides, in
+For repository work, start with [AGENTS.md](https://github.com/eyecan-ai/pipelime-python/blob/main/AGENTS.md) and the
+[knowledge index](https://github.com/eyecan-ai/pipelime-python/blob/main/docs/knowledge/index.md): source-linked guides, in
 [Open Knowledge Format 0.2](https://github.com/GoogleCloudPlatform/open-knowledge-format/blob/main/SPEC.md),
 covering architecture, commands, the pydantic layer and development. The user
-documentation is on [Read the Docs](https://pipelime-python.readthedocs.io/) (sources in [`docs/`](docs/)).
+documentation is on [Read the Docs](https://pipelime-python.readthedocs.io/) (sources in [`docs/`](https://github.com/eyecan-ai/pipelime-python/tree/main/docs)).
 
 Welcome to **pipelime**, a swiss army knife for data processing!
 
@@ -46,13 +46,13 @@ Maybe too much for you? No worries, `pipelime` is **modular** and you can just t
 
 | Package | Responsibility |
 | --- | --- |
-| [`pipelime.items`](pipelime/items/) | One class per data format (images, YAML/JSON/TOML, numpy, pickle, binary, 3D models), loaded on demand. |
-| [`pipelime.sequences`](pipelime/sequences/) | `Sample`, `SamplesSequence` and its sources/pipes (`from_underfolder`, `map`, `filter`, `to_underfolder`, ...), plus multiprocess iteration. |
-| [`pipelime.stages`](pipelime/stages/) | Sample-to-sample transformations, including [albumentations](https://albumentations.ai/) augmentations. |
-| [`pipelime.piper`](pipelime/piper/) | The `PipelimeCommand` base class, DAG model, executors, checkpoints, progress tracking and graph drawing. |
-| [`pipelime.commands`](pipelime/commands/) | Ready-made commands: clone, concatenate, filter, split, validate, run/draw/watch DAGs, and more. |
-| [`pipelime.choixe`](pipelime/choixe/) | The Choixe configuration language and `XConfig`. |
-| [`pipelime.cli`](pipelime/cli/) | The `pipelime` command, help rendering, the TUI, and `PipelimeApp` to reuse the CLI. |
+| [`pipelime.items`](https://github.com/eyecan-ai/pipelime-python/tree/main/pipelime/items) | One class per data format (images, YAML/JSON/TOML, numpy, pickle, binary, 3D models), loaded on demand. |
+| [`pipelime.sequences`](https://github.com/eyecan-ai/pipelime-python/tree/main/pipelime/sequences) | `Sample`, `SamplesSequence` and its sources/pipes (`from_underfolder`, `map`, `filter`, `to_underfolder`, ...), plus multiprocess iteration. |
+| [`pipelime.stages`](https://github.com/eyecan-ai/pipelime-python/tree/main/pipelime/stages) | Sample-to-sample transformations, including [albumentations](https://albumentations.ai/) augmentations. |
+| [`pipelime.piper`](https://github.com/eyecan-ai/pipelime-python/tree/main/pipelime/piper) | The `PipelimeCommand` base class, DAG model, executors, checkpoints, progress tracking and graph drawing. |
+| [`pipelime.commands`](https://github.com/eyecan-ai/pipelime-python/tree/main/pipelime/commands) | Ready-made commands: clone, concatenate, filter, split, validate, run/draw/watch DAGs, and more. |
+| [`pipelime.choixe`](https://github.com/eyecan-ai/pipelime-python/tree/main/pipelime/choixe) | The Choixe configuration language and `XConfig`. |
+| [`pipelime.cli`](https://github.com/eyecan-ai/pipelime-python/tree/main/pipelime/cli) | The `pipelime` command, help rendering, the TUI, and `PipelimeApp` to reuse the CLI. |
 
 Consumers use pipelime in three ways:
 
@@ -65,7 +65,7 @@ Consumers use pipelime in three ways:
   `pipelime run` executes a DAG of commands described in a configuration file.
 - **Your own CLI**: a package declares a `PipelimeApp` (or calls `pipelime.cli.run()`)
   and publishes it as a `[project.scripts]` entry point to get the same behavior
-  for its commands; see [`docs/advanced/entry_points.md`](docs/advanced/entry_points.md).
+  for its commands; see [`docs/advanced/entry_points.md`](https://github.com/eyecan-ai/pipelime-python/blob/main/docs/advanced/entry_points.md).
 
 Pipelime reads and writes files only where the caller points it to: datasets in the
 Underfolder format (below), configuration files, and graph drawings. Besides those it
@@ -78,7 +78,7 @@ There is no database or network service. Command line options are listed by
 
 | Related project | Relationship and scope |
 | --- | --- |
-| [pydantic](https://docs.pydantic.dev/) 2.10+ | Required runtime. Every command, stage and sequence is a pydantic model; pipelime wraps it to keep the pydantic v1 behavior of pipelime 2 (see [`docs/migration/pydantic_v2.md`](docs/migration/pydantic_v2.md)). |
+| [pydantic](https://docs.pydantic.dev/) 2.10+ | Required runtime. Every command, stage and sequence is a pydantic model; pipelime wraps it to keep the pydantic v1 behavior of pipelime 2 (see [`docs/migration/pydantic_v2.md`](https://github.com/eyecan-ai/pipelime-python/blob/main/docs/migration/pydantic_v2.md)). |
 | typer, rich, textual | Required runtime for the CLI, help output and the interactive TUI. |
 | numpy, imageio, tifffile, trimesh, albumentations | Required runtime for item decoding and image augmentations. |
 | pyzmq, networkx | Required runtime for progress reporting and the DAG model. |
@@ -94,7 +94,7 @@ Install `pipelime` using pip:
 pip install pipelime-python
 ```
 
-pipelime ≥ 3.0 requires pydantic v2 — see [`docs/migration/pydantic_v2.md`](docs/migration/pydantic_v2.md) if you upgrade from 2.x.
+pipelime ≥ 3.0 requires pydantic v2 — see [`docs/migration/pydantic_v2.md`](https://github.com/eyecan-ai/pipelime-python/blob/main/docs/migration/pydantic_v2.md) if you upgrade from 2.x.
 
 To be able to *draw* the dataflow graphs, you need the `draw` variant:
 
@@ -221,7 +221,7 @@ dataset = (
     SamplesSequence.from_underfolder("tests/sample_data/datasets/underfolder_minimnist")
     .slice(start=0, stop=10)                                              # keep the first 10 samples
     .map(StageRemap(remap={"image": "img"}, remove_missing=False))        # rename an item
-    .to_underfolder("out_renamed")                                        # write while iterating
+    .to_underfolder("out_renamed", exists_ok=True)                        # write while iterating
 )
 dataset.run()  # nothing is read or written before this call
 print(len(dataset), sorted(dataset[0].keys()))
@@ -243,13 +243,13 @@ stored as `<id>_img.png`; the printed keys include `img` and no longer `image`.
 
 ## Artifacts and releases
 
-The root [artifact catalog](ARTIFACTS.yaml) declares the one deliverable family of
+The root [artifact catalog](https://github.com/eyecan-ai/pipelime-python/blob/main/ARTIFACTS.yaml) declares the one deliverable family of
 this repository: the `pipelime-python` Python distribution (wheel and source
 distribution), which installs the `pipelime` package and CLI. No container image is
 published. Generated datasets and drawings are results of running pipelime, not
 artifacts.
 
-The tasks in [`Taskfile.yml`](Taskfile.yml) (list them with `task --list`) cover the
+The tasks in [`Taskfile.yml`](https://github.com/eyecan-ai/pipelime-python/blob/main/Taskfile.yml) (list them with `task --list`) cover the
 development workflow:
 
 ```bash
@@ -261,5 +261,5 @@ task docs:build     # build the Sphinx documentation
 
 `task wheel:push` uploads `dist/` to PyPI and needs `PYPI_API_TOKEN`; CI publishes
 from `.github/workflows/release.yml`. Set the token only in your environment, never
-in a file. See the [development guide](docs/knowledge/development.md) for test tiers
+in a file. See the [development guide](https://github.com/eyecan-ai/pipelime-python/blob/main/docs/knowledge/development.md) for test tiers
 and known documentation-build issues.

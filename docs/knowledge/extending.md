@@ -9,6 +9,7 @@ sources:
   - resource: ../../pipelime/stages/base.py
   - resource: ../../pipelime/stages/key_transformations.py
   - resource: ../../pipelime/sequences/samples_sequence.py
+  - resource: ../../pipelime/sequences/pipes/base.py
   - resource: ../../pipelime/sequences/pipes/mapping.py
   - resource: ../../pipelime/sequences/sources/toy_dataset.py
   - resource: ../../pipelime/piper/model.py
@@ -37,14 +38,16 @@ first. For user-facing tutorials see `docs/operations/`.
 Subclass `SampleStage` with `title="<name>"`, declare parameters as `Field`s, implement
 `__call__(self, x: Sample) -> Sample` (return a new sample; do not mutate), and
 export it from `pipelime/stages/__init__.py`. The title becomes the name usable in
-configuration (`compose`, `remap`, ...).
+configuration (`compose`, `remap-key`, ...).
 
 ## Add a sequence operator
 
 - Source: subclass `SamplesSequence`, implement `size` and `get_sample`, decorate with
   `@source_sequence`, give a `title=`; it becomes `SamplesSequence.<title>(...)`.
-- Pipe: subclass `PipedSequenceBase`, mark exactly one field `pipe_source=True`
-  (`piped_sequence` raises `ValueError` otherwise), decorate with `@piped_sequence`.
+- Pipe: subclass `PipedSequenceBase` and decorate with `@piped_sequence`. The upstream
+  sequence is the inherited `source` field, already marked `pipe_source=True`: you may
+  override it (e.g. to change its description), but do not mark any other field, or
+  `piped_sequence` raises `ValueError` at import.
 - Place it in `sequences/sources/` or `sequences/pipes/` and import it from that
   package's `__init__.py`; registering a title twice only logs a warning, so check
   `pipelime list-ops` for clashes.

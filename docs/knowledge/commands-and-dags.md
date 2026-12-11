@@ -8,6 +8,7 @@ sources:
   - resource: ../../pipelime/piper/graph.py
   - resource: ../../pipelime/piper/checkpoint.py
   - resource: ../../pipelime/piper/executors/factory.py
+  - resource: ../../pipelime/piper/executors/base.py
   - resource: ../../pipelime/piper/progress/tracker/factory.py
   - resource: ../../pipelime/commands/piper.py
   - resource: ../../pipelime/commands/interfaces.py
@@ -85,8 +86,9 @@ folder paths), so two nodes are chained when one's output path equals another's 
 - `DAGNodesGraph` (`piper/graph.py`) is the networkx-backed model: it builds
   operation and data nodes, execution stacks of independent nodes, and supports
   `start_from_nodes` / `stop_at_nodes` for partial runs.
-- Executors: `NodesGraphExecutorFactory` registers only the `NAIVE` executor; a
-  watcher wrapper re-runs on file changes.
+- Executors: `NodesGraphExecutorFactory` registers only the `NAIVE` executor. The
+  deprecated `WatcherNodesGraphExecutor` wrapper runs the graph once, silences the
+  wrapped executor's logs and shows live progress through a listener.
 - Progress: `TrackCallbackFactory` selects ZeroMQ (default), Loguru or direct
   callbacks. The `PIPELIME_PROGRESS_LOG_LEVEL` and `PIPELIME_PROGRESS_LOG_EXTRA_*`
   variables configure the Loguru listener.
