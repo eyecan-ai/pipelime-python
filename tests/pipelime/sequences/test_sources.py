@@ -146,6 +146,34 @@ class TestSamplesSequencesSources:
             assert isinstance(sample[image_key](), np.ndarray)
             assert np.all(sample[image_key]() == frame)
 
+    # imageio reads .m4v with PyAV first, whose open reader cannot be pickled
+    @pytest.mark.parametrize("extension", [".mp4", ".m4v"])
+    def test_from_video_pickle_after_read(
+        self, datasets_folder: Path, tmp_path: Path, extension: str
+    ):
+        import pickle
+        import shutil
+
+        video = tmp_path / f"video{extension}"
+        shutil.copy(datasets_folder / "video.mp4", video)
+        sseq = pls.SamplesSequence.from_video(video=video)
+        frames = [x["image"]() for x in sseq]  # opens the reader in this process
+
+        copied = pickle.loads(pickle.dumps(sseq))
+        assert copied._iio is None
+        assert sseq._iio is not None
+        for x, frame in zip(copied, frames):
+            assert np.array_equal(x["image"](), frame)
+
+        grabbed = {}
+        pls.grab_all(
+            pls.Grabber(num_workers=2),
+            sseq,
+            sample_fn=lambda x, idx: grabbed.__setitem__(idx, x["image"]()),
+        )
+        assert sorted(grabbed) == list(range(len(frames)))
+        assert all(np.array_equal(grabbed[i], f) for i, f in enumerate(frames))
+
     @pytest.mark.parametrize("must_exist", [True, False])
     def test_from_video_must_exist(self, must_exist: bool):
         cm = pytest.raises(ValueError) if must_exist else contextlib.nullcontext()

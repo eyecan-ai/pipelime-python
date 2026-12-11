@@ -274,6 +274,15 @@ class SamplesFromVideo(SamplesSequence, title="from_video"):
         if self._iio is not None:
             self._iio.__exit__(None, None, None)
 
+    def __getstate__(self) -> dict[t.Any, t.Any]:
+        # an open reader may not be picklable (PyAV holds the file object), e.g. when
+        # worker processes receive the sequence: every process opens its own
+        state = super().__getstate__()
+        private = state.get("__pydantic_private__")
+        if private and private.get("_iio") is not None:
+            state = {**state, "__pydantic_private__": {**private, "_iio": None}}
+        return state
+
     def size(self) -> int:
         return self._nframes
 
