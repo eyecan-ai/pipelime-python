@@ -98,7 +98,12 @@ class ConditionallyMappedSequence(PipedSequenceBase, title="map_if"):
 
 
 class MappingConditionProbability(PipelimeModel):
-    """A condition that returns True with a given probability."""
+    """A condition that returns True with a given probability.
+
+    In `map_if` with a `seed`, the outcome for a sample depends only on the seed and
+    the sample index, so it is the same with any number of worker processes and in
+    any reading order. Called without an index, it draws from one random generator.
+    """
 
     probability: float = pyd.Field(
         ...,
@@ -111,7 +116,15 @@ class MappingConditionProbability(PipelimeModel):
 
     _generator: t.Any = pyd.PrivateAttr(None)
 
-    def __call__(self) -> bool:
+    def __call__(self, idx: int | None = None, *args: t.Any) -> bool:
+        if idx is not None and self.seed is not None:
+            # `map_if` passes the index: with a seed, derive the decision from
+            # (seed, index), so that it is the same in every worker process and
+            # does not depend on the order samples are read
+            import random
+
+            return random.Random(f"{self.seed}:{idx}").random() < self.probability
+
         # create the random generator here so that every process has its own
         if self._generator is None:
             import random
