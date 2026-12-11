@@ -60,8 +60,10 @@ operator or command.
   annotation's `__name__`.
 - Registration happens at import: a new item, stage, operator or command must be
   imported from its package `__init__.py`, and its title must be unique.
-- Changing a test is only justified when it used a pydantic v1 API form; log it in
-  `tests/TEST_CHANGES.md`. Behaviour pins live in `tests/pipelime/test_pydantic_contract.py`.
+- Edit an existing test only when it used a pydantic v1 API form or to satisfy the
+  linter without changing what it checks, never to make it pass after a behaviour
+  change; log the edit in `tests/TEST_CHANGES.md`. Behaviour pins live in
+  `tests/pipelime/test_pydantic_contract.py`.
 - Pipelines are lazy: nothing reads or writes data until `run()` or iteration. Commands
   and `$call`/`$model` directives execute configured code, so treat config files as trusted.
 

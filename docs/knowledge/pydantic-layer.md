@@ -52,7 +52,8 @@ custom value types (`NewPath`, `NumpyType`, `YamlInput`, `TypeDef`, `ItemType`,
   behaves differently from what 2.x users relied on, fix it in the compat layer and
   pin it in `tests/pipelime/test_pydantic_contract.py`.
 - A change to an existing test is acceptable only when the test used a pydantic v1
-  API form; record it in [`tests/TEST_CHANGES.md`](../../tests/TEST_CHANGES.md).
+  API form, or to satisfy the linter without changing what it checks; record it in
+  [`tests/TEST_CHANGES.md`](../../tests/TEST_CHANGES.md).
 
 ## Gotchas
 
