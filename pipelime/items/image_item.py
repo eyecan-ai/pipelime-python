@@ -41,8 +41,10 @@ class ImageItem(NumpyItem):
         if value.shape[0] > IMAGE_SIZE or value.shape[1] > IMAGE_SIZE:
             if value.dtype != np.uint8:
                 src_min, src_max = value.min(), value.max()
-                value = (value.astype(np.float32) + src_min) / float(src_max - src_min)
-                value = (value * 255.0).astype(np.uint8)
+                # float() before subtracting: small integer dtypes would overflow
+                src_range = max(float(src_max) - float(src_min), 1e-12)
+                value = (value.astype(np.float32) - src_min) / src_range
+                value = (np.clip(value, 0.0, 1.0) * 255.0).astype(np.uint8)
 
             value = A.LongestMaxSize(max_size=IMAGE_SIZE)(
                 image=value
