@@ -410,6 +410,7 @@ class CachedSequence(PipedSequenceBase, title="cache"):
         return x
 
     def _cache_sample(self, x: pls.Sample, filename: Path):
+        import os
         import pickle
 
         from filelock import FileLock, Timeout
@@ -419,8 +420,16 @@ class CachedSequence(PipedSequenceBase, title="cache"):
             with lock.acquire(timeout=1):
                 # check again to avoid races
                 if not filename.exists():  # pragma: no branch
-                    with open(filename, "wb") as fd:
-                        pickle.dump(x, fd, protocol=-1)
+                    # `get_sample` reads without the lock: write a temporary file and
+                    # move it into place, so a reader never sees a partial pickle
+                    tmp_filename = filename.with_suffix(filename.suffix + ".~tmp")
+                    try:
+                        with open(tmp_filename, "wb") as fd:
+                            pickle.dump(x, fd, protocol=-1)
+                        os.replace(tmp_filename, filename)
+                    except BaseException:
+                        tmp_filename.unlink(missing_ok=True)
+                        raise
         except Timeout:  # pragma: no cover
             pass
 
