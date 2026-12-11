@@ -222,7 +222,9 @@ seq = seq.map_if(stage=StageKeysFilter(key_list=["image", "mask"]), condition=is
 ```
 
 As for the `condition`, from `pipelime.sequences.pipes.mapping` you can import the following:
-- `MappingConditionProbability`: applies the stage with a given probability
+- `MappingConditionProbability`: applies the stage with a given probability; with a
+  `seed`, which samples are mapped depends only on the seed and the sample index, so
+  the result is the same with or without worker processes
 - `MappingConditionIndexRange`: applies the stage to samples within a given index range
 
 ## Pipeline De/Serialization

@@ -318,6 +318,33 @@ class TestItems:
                 _check((None, None, None, None), (False, True, False, True))
                 _check((None, None, None, None), (False, True, False, True))
 
+    @pytest.mark.parametrize(
+        "lo,hi,dtype", [(100.0, 200.0, np.float32), (-128, 127, np.int8)]
+    )
+    def test_image_pretty_data_normalization(self, lo, hi, dtype):
+        import re
+        import warnings
+
+        # a horizontal ramp from `lo` to `hi`, larger than the 32-pixel preview
+        ramp = np.linspace(lo, hi, 64).astype(dtype)
+        value = np.tile(ramp, (64, 1))
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            pretty = pli.PngImageItem.pl_pretty_data(value)
+        first_row = pretty.split("\n")[0]
+        levels = [int(r) for r in re.findall(r"rgb\((\d+),", first_row)]
+        assert levels == sorted(levels)
+        assert levels[0] < 20 and levels[-1] > 235
+
+    def test_image_pretty_data_constant(self):
+        import warnings
+
+        value = np.full((64, 64), 7.0, dtype=np.float32)
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            pretty = pli.PngImageItem.pl_pretty_data(value)
+        assert "rgb(0,0,0)" in pretty
+
     def test_set_data_twice(self):
         with pytest.raises(ValueError):
             _ = pli.NpyNumpyItem(np.random.rand(3, 4), np.random.rand(3, 4))

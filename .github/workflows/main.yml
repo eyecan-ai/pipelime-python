@@ -19,13 +19,9 @@ jobs:
         uses: actions/checkout@v3
       - name: Build container with python ${{ matrix.python-version }}
         run: docker build --build-arg "pyver=${{ matrix.python-version }}" -f ./.github/Dockerfile -t pipelime:latest .
-      - name: Lint with flake8 in container 1/2
-        run: |
-          # stop the build if there are Python syntax errors or undefined names
-          docker run --rm pipelime flake8 pipelime --count --select=E9,F63,F7,F82 --show-source --statistics
-      - name: Lint with flake8 in container 2/2
-        run: |
-          # stop the build if there are Python syntax errors or undefined names
-          docker run --rm pipelime flake8 pipelime --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
+      - name: Lint with ruff in container
+        run: docker run --rm pipelime ruff check pipelime tests
+      - name: Type check with pyrefly in container
+        run: docker run --rm pipelime pyrefly check
       - name: Run tests in container
         run: docker run --rm pipelime
