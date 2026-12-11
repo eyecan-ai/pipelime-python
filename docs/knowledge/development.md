@@ -22,7 +22,8 @@ sources:
 
 `task install` (needs [Task](https://taskfile.dev) and Python 3.10-3.13) creates
 `.venv` and installs the package editable with the `tests`, `build` and `dev` extras
-(`dev` is `ruff` and `pyrefly`). Pass another interpreter with `task install PYTHON=python3.12`.
+(`dev` is `ruff` and `pyrefly`, pinned so that a new release cannot turn CI red; bump
+them on purpose and fix what they report in the same change). Pass another interpreter with `task install PYTHON=python3.12`.
 `task install:draw` adds `pygraphviz` (needs the system Graphviz libraries) and
 `task install:docs` adds the Sphinx toolchain.
 
