@@ -246,7 +246,7 @@ class SamplesFromVideo(SamplesSequence, title="from_video"):
     )
     image_key: str = Field("image", description="The image key")
 
-    _iio = PrivateAttr(None)
+    _iio: t.Any = PrivateAttr(None)
     _nframes: int = PrivateAttr(0)
 
     @field_validator("must_exist")
@@ -273,6 +273,15 @@ class SamplesFromVideo(SamplesSequence, title="from_video"):
     def __del__(self):
         if self._iio is not None:
             self._iio.__exit__(None, None, None)
+
+    def __getstate__(self) -> dict[t.Any, t.Any]:
+        # an open reader may not be picklable (PyAV holds the file object), e.g. when
+        # worker processes receive the sequence: every process opens its own
+        state = super().__getstate__()
+        private = state.get("__pydantic_private__")
+        if private and private.get("_iio") is not None:
+            state = {**state, "__pydantic_private__": {**private, "_iio": None}}
+        return state
 
     def size(self) -> int:
         return self._nframes

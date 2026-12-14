@@ -12,6 +12,35 @@ class TestMapping:
         assert cond() is False
         assert cond() is True
 
+    def test_condition_probability_seeded_map_if(self):
+        from pipelime.sequences.pipes.mapping import MappingConditionProbability
+
+        def _seq(seed: int):
+            return pls.SamplesSequence.toy_dataset(20).map_if(
+                stage=plst.StageDuplicateKey(source_key="label", copy_to="mark"),
+                condition=MappingConditionProbability(p=0.5, seed=seed),  # type: ignore
+            )
+
+        def _grab(seq) -> list[bool]:
+            res = {}
+            pls.grab_all(
+                pls.Grabber(num_workers=2, prefetch=2),
+                seq,
+                sample_fn=lambda x, idx: res.__setitem__(idx, "mark" in x),
+            )
+            return [res[i] for i in range(len(seq))]
+
+        seq = _seq(0)
+        in_order = ["mark" in x for x in seq]
+        assert 0 < sum(in_order) < 20
+
+        # the decision depends on the seed and the index only: not on the process,
+        # nor on the order samples are read
+        assert _grab(seq) == in_order
+        assert ["mark" in seq[i] for i in reversed(range(20))] == in_order[::-1]
+        assert ["mark" in x for x in _seq(0)] == in_order
+        assert ["mark" in x for x in _seq(1)] != in_order
+
     @pytest.mark.parametrize(
         ("start", "stop", "step"), [(0, None, 1), (-2, 3, -2), (3, 9, 3)]
     )

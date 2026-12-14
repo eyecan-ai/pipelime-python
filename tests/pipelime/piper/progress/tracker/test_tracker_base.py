@@ -1,5 +1,4 @@
 from typing import List
-import pytest
 from pipelime.piper.progress.tracker.base import TrackCallback, PiperTask, Tracker
 from pipelime.piper.progress.model import ProgressUpdate, OperationInfo
 

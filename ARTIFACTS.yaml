@@ -1,0 +1,19 @@
+schema_version: 1
+complete: true
+artifacts:
+  - id: pipelime-python
+    name: Pipelime Python distribution
+    type: python-package
+    formats: [wheel, sdist]
+    distribution: pipelime-python
+    description: >-
+      Python package and pipelime CLI used by data and machine learning developers
+      to read, transform and write datasets, run command graphs, and build their
+      own command line tools on top of its commands and configuration language.
+    interface:
+      description: >-
+        Import pipelime.sequences, pipelime.stages, pipelime.piper, pipelime.choixe
+        or pipelime.cli, or run the pipelime command (list, help, and any
+        registered command). The optional draw extra adds Graphviz graph drawing.
+        The README documents installation and usage.
+      reference: README.md

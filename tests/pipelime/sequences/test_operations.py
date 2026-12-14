@@ -321,6 +321,33 @@ class TestSamplesSequenceOperations:
                 minimnist_dataset["path"], cache_folder=cache_folder, reuse_cache=False
             )
 
+    def test_cache_interrupted_write(self, monkeypatch, tmp_path: Path):
+        import pickle
+
+        cache_folder = tmp_path / "cache_folder"
+        seq = pls.SamplesSequence.from_list(
+            [pls.Sample({"a": i}) for i in range(3)]  # type: ignore
+        ).cache(cache_folder=cache_folder)
+
+        original_dump = pickle.dump
+
+        def _interrupted_dump(obj, fd, *args, **kwargs):
+            fd.write(b"\x80")  # a truncated pickle
+            raise KeyboardInterrupt
+
+        monkeypatch.setattr(pickle, "dump", _interrupted_dump)
+        with pytest.raises(KeyboardInterrupt):
+            _ = seq[0]
+        monkeypatch.setattr(pickle, "dump", original_dump)
+
+        # no partial file is left where a reader would load it, nor a temporary one
+        assert not (cache_folder / "0.pkl").exists()
+        assert not list(cache_folder.glob("*.~tmp"))
+
+        assert seq[0]["a"] == 0
+        assert (cache_folder / "0.pkl").exists()
+        assert seq[0]["a"] == 0  # read back from the cache file
+
     def test_item_data_cache(self, minimnist_dataset: dict):
         from pipelime.stages import StageLambda
 
