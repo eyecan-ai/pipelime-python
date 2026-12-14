@@ -1,4 +1,3 @@
-import re
 from typing import Optional
 import numpy as np
 import pytest
@@ -483,7 +482,7 @@ def test_rand(fake_random, args, kwargs, type_, shape, dtype):
         assert isinstance(res, type_)
         assert res.shape == shape
         assert res.dtype == dtype
-    elif type_ == list:
+    elif type_ is list:
         assert isinstance(res, type_)
         assert len(res) == shape
         assert all(isinstance(x, dtype) for x in res)

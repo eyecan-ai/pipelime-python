@@ -7,11 +7,11 @@ from pipelime.sequences import Sample
 class TestBaseStages:
     def _check_target_pred(self, target: Sample, pred: Sample):
         assert all(
-            k in target and type(target[k]) == type(v) and target[k]() == v()
+            k in target and type(target[k]) is type(v) and target[k]() == v()
             for k, v in pred.items()
         )
         assert all(
-            k in pred and type(pred[k]) == type(v) and pred[k]() == v()
+            k in pred and type(pred[k]) is type(v) and pred[k]() == v()
             for k, v in target.items()
         )
 
@@ -48,7 +48,7 @@ class TestBaseStages:
         )
 
     def test_shift(self):
-        from pipelime.stages import StageCompose, StageLambda
+        from pipelime.stages import StageLambda
 
         first_stage = StageLambda(
             func=(lambda x: x.set_item("a", UnknownItem(x["a"]() * 2)))

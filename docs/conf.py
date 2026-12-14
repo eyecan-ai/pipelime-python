@@ -29,7 +29,7 @@ object_description_options = [
 ]
 
 # templates_path = ["_templates"]
-exclude_patterns = ["_build", "Thumbs.db", ".DS_Store", "superpowers/**"]
+exclude_patterns = ["_build", "Thumbs.db", ".DS_Store", "superpowers/**", "knowledge/**"]
 autosummary_generate = True
 myst_heading_anchors = 3
 
